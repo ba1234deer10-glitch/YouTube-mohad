@@ -21,81 +21,68 @@ import com.lagradost.cloudstream3.utils.StringUtils.encodeUri
 import com.lagradost.cloudstream3.utils.loadExtractor
 
 class DailymotionProvider : MainAPI() {
-
-    data class VideoSearchResponse(
-        @JsonProperty("list") val list: List<VideoItem>
-    )
-
+    data class VideoSearchResponse(@JsonProperty("list") val list: List<VideoItem>)
     data class VideoItem(
         @JsonProperty("id") val id: String,
         @JsonProperty("title") val title: String,
-        @JsonProperty("thumbnail_360_url") val thumbnail360Url: String
+        @JsonProperty("thumbnail_360_url") val thumbnail360Url: String?
     )
-
     data class VideoDetailResponse(
         @JsonProperty("id") val id: String,
         @JsonProperty("title") val title: String,
-        @JsonProperty("description") val description: String,
-        @JsonProperty("thumbnail_720_url") val thumbnail720Url: String
+        @JsonProperty("description") val description: String?,
+        @JsonProperty("thumbnail_720_url") val thumbnail720Url: String?
     )
 
     override var mainUrl = "https://api.dailymotion.com"
     override var name = "Dailymotion"
     override val supportedTypes = setOf(TvType.Others)
-
     override var lang = "en"
-
     override val hasMainPage = true
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val response = app.get("$mainUrl/videos?fields=id,title,thumbnail_360_url&limit=26&page=$page").text
-        val popular = tryParseJson<VideoSearchResponse>(response)?.list ?: emptyList()
-
+        val popular = tryParseJson<VideoSearchResponse>(response)?.list.orEmpty()
         return newHomePageResponse(
-            listOf(
-                HomePageList(
-                    "Popular",
-                    popular.map { it.toSearchResponse(this) },
-                    true
-                ),
-            )
+            listOf(HomePageList("Popular", popular.map { it.toSearchResponse() }, true))
         )
     }
 
     override suspend fun search(query: String, page: Int): SearchResponseList? {
         val response = app.get("$mainUrl/videos?fields=id,title,thumbnail_360_url&limit=26&page=$page&search=${query.encodeUri()}").text
-        val searchResults = tryParseJson<VideoSearchResponse>(response)?.list
-        return searchResults?.map {
-            it.toSearchResponse(this)
-        }?.toNewSearchResponseList()
+        return tryParseJson<VideoSearchResponse>(response)?.list
+            ?.map { it.toSearchResponse() }?.toNewSearchResponseList()
     }
 
     override suspend fun load(url: String): LoadResponse? {
-        val videoId = Regex("dailymotion.com/video/([a-zA-Z0-9]+)").find(url)?.groups?.get(1)?.value
+        val videoId = extractVideoId(url) ?: return null
         val response = app.get("$mainUrl/video/$videoId?fields=id,title,description,thumbnail_720_url").text
-        val videoDetail = tryParseJson<VideoDetailResponse>(response) ?: return null
-        return videoDetail.toLoadResponse(this)
-    }
-
-    private fun VideoItem.toSearchResponse(provider: DailymotionProvider): SearchResponse {
-        return provider.newMovieSearchResponse(
-            this.title,
-            "https://www.dailymotion.com/video/${this.id}",
-            TvType.Movie
+        val video = tryParseJson<VideoDetailResponse>(response) ?: return null
+        return newMovieLoadResponse(
+            video.title,
+            "https://www.dailymotion.com/video/${video.id}",
+            TvType.Others,
+            video.id
         ) {
-            this.posterUrl = thumbnail360Url
+            plot = video.description
+            posterUrl = video.thumbnail720Url
         }
     }
 
-    private suspend fun VideoDetailResponse.toLoadResponse(provider: DailymotionProvider): LoadResponse {
-        return provider.newMovieLoadResponse(
-            this.title,
-            "https://www.dailymotion.com/video/${this.id}",
-            TvType.Movie,
-            this.id
+    private fun extractVideoId(value: String): String? {
+        val input = value.trim()
+        return Regex("(?:dailymotion\\.com/video/|dai\\.ly/)([A-Za-z0-9]+)")
+            .find(input)?.groupValues?.getOrNull(1)
+            ?: input.takeIf { it.matches(Regex("[A-Za-z0-9]+")) }
+    }
+
+    private fun VideoItem.toSearchResponse(): SearchResponse {
+        return newMovieSearchResponse(
+            title,
+            "https://www.dailymotion.com/video/$id",
+            TvType.Others
         ) {
-            plot = description
-            posterUrl = thumbnail720Url
+            posterUrl = thumbnail360Url
         }
     }
 
@@ -105,11 +92,11 @@ class DailymotionProvider : MainAPI() {
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
-        loadExtractor(
-            "https://www.dailymotion.com/embed/video/$data",
+        val videoId = extractVideoId(data) ?: return false
+        return loadExtractor(
+            "https://www.dailymotion.com/embed/video/$videoId",
             subtitleCallback,
             callback
         )
-        return true
     }
 }
