@@ -90,6 +90,8 @@ class YoutubeProvider : MainAPI() {
 
     private val searchPageCache = mutableMapOf<String, org.schabi.newpipe.extractor.Page?>()
     override suspend fun search(query: String, page: Int): SearchResponseList {
+        // Reset pagination when Cloudstream starts a fresh search for the same query.
+        if (page == 1) searchPageCache.remove(query)
         val extractor = service.getSearchExtractor(query)
 
         // Localisation to be handled later
