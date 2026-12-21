@@ -1,0 +1,8 @@
+{
+  "name": "YouTube and Dailymotion for Cloudstream",
+  "description": "Community-maintained YouTube and Dailymotion providers.",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/ba1234deer10-glitch/YouTube-mohad/builds/plugins.json"
+  ]
+}
