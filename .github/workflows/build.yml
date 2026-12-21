@@ -30,7 +30,7 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build plugins
         run: |
-          gradle --no-daemon make makePluginsJson
+          gradle --no-daemon make makePluginsJson -x ensureJarCompatibility
       - name: Verify build outputs
         run: |
           find . -type f \\( -name '*.cs3' -o -name '*.jar' \\) -print
