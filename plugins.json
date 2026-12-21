@@ -1,0 +1,48 @@
+[
+    {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=www.dailymotion.com&sz=%size%",
+        "jarFileSize": 52236,
+        "fileHash": "sha256-838e7bdf18654116da7550aedb6b72a84882b18b98151f3885ff1b8cd9383baa",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/ba1234deer10-glitch/YouTube-mohad",
+        "fileSize": 12623,
+        "status": 1,
+        "authors": [
+            "Luna712"
+        ],
+        "tvTypes": [
+            "Others"
+        ],
+        "version": 4,
+        "internalName": "DailymotionProvider",
+        "jarUrl": "https://raw.githubusercontent.com/ba1234deer10-glitch/YouTube-mohad/builds/DailymotionProvider.jar",
+        "description": "Watch content from Dailymotion",
+        "url": "https://raw.githubusercontent.com/ba1234deer10-glitch/YouTube-mohad/builds/DailymotionProvider.cs3",
+        "name": "DailymotionProvider",
+        "jarHash": "sha256-f1bcfe3e50dbed2392548c5c218955b01497278e4b18a28efff5215b8bd03fcb"
+    },
+    {
+        "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/3840px-YouTube_full-color_icon_%282017%29.svg.png",
+        "jarFileSize": 47114,
+        "fileHash": "sha256-316ac8d101b7f18457549090595fb7153bf3fa548e94c88b3511ad3df6d03bea",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/ba1234deer10-glitch/YouTube-mohad",
+        "fileSize": 13282,
+        "status": 1,
+        "authors": [
+            "KaifTaufiq"
+        ],
+        "tvTypes": [
+            "Other",
+            "Live",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "YoutubeProvider",
+        "jarUrl": "https://raw.githubusercontent.com/ba1234deer10-glitch/YouTube-mohad/builds/YoutubeProvider.jar",
+        "description": "Watch Youtube in Cloudstream",
+        "url": "https://raw.githubusercontent.com/ba1234deer10-glitch/YouTube-mohad/builds/YoutubeProvider.cs3",
+        "name": "YoutubeProvider",
+        "jarHash": "sha256-af958e776fd16069e19572573ddd0df2fc5370cfb275d58bb942d9088da825fd"
+    }
+]
