@@ -33,16 +33,15 @@ jobs:
           gradle --no-daemon make makePluginsJson -x ensureJarCompatibility
       - name: Verify build outputs
         run: |
-          find . -type f \\( -name '*.cs3' -o -name '*.jar' \\) -print
+          find . -type f -name '*.cs3' -print
           test -f build/plugins.json
-          test -n "$(find . -type f -name '*.jar' -print -quit)"
+          test -n "$(find . -type f -name '*.cs3' -print -quit)"
       - name: Publish builds
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p publish
-          find . -path '*/build/*.cs3' -exec cp {} publish/ \\;
-          find . -path '*/build/*.jar' -exec cp {} publish/ \\;
+          find . -path '*/build/*.cs3' -exec cp {} publish/ \;
           cp build/plugins.json publish/plugins.json
           git clone --branch builds https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git builds-out
           cp publish/* builds-out/
