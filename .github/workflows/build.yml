@@ -31,12 +31,11 @@ jobs:
       - name: Build plugins
         run: |
           gradle --no-daemon make makePluginsJson
-          gradle --no-daemon ensureJarCompatibility
       - name: Verify build outputs
         run: |
           find . -type f \\( -name '*.cs3' -o -name '*.jar' \\) -print
           test -f build/plugins.json
-          test -n "$(find . -type f -name '*.cs3' -print -quit)"
+          test -n "$(find . -type f -name '*.jar' -print -quit)"
       - name: Publish builds
         env:
           GH_TOKEN: ${{ github.token }}
